@@ -333,8 +333,6 @@ def query_last_10_day_is_zhangting(zhangting_code, the_day):
 
         LOCAL_DB_PATH = "stock.db"  # 例如 "app.db"
 
-        if os.path.exists(LOCAL_DB_PATH):
-            os.remove(LOCAL_DB_PATH)
         # connection = sqlite3.connect(db_path)
         connection = libsql.connect(LOCAL_DB_PATH, sync_url=os.environ["TURSO_DATABASE_URL"],auth_token=os.environ["TURSO_AUTH_TOKEN"],)
         connection.sync()
@@ -391,8 +389,6 @@ def get_date_info():
 
         LOCAL_DB_PATH = "stock.db"  # 例如 "app.db"
 
-        if os.path.exists(LOCAL_DB_PATH):
-            os.remove(LOCAL_DB_PATH)
         # connection = sqlite3.connect(db_path)
         connection = libsql.connect(LOCAL_DB_PATH, sync_url=os.environ["TURSO_DATABASE_URL"],auth_token=os.environ["TURSO_AUTH_TOKEN"],)
         connection.sync()
