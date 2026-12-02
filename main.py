@@ -329,8 +329,14 @@ def query_last_10_day_is_zhangting(zhangting_code, the_day):
     """写入股票价格变化到数据库，并检查前 30 名是否有涨停"""
     try:
         import libsql
+        import os
+
+        LOCAL_DB_PATH = "stock.db"  # 例如 "app.db"
+
+        if os.path.exists(LOCAL_DB_PATH):
+            os.remove(LOCAL_DB_PATH)
         # connection = sqlite3.connect(db_path)
-        connection = libsql.connect("stock.db", sync_url=os.environ["TURSO_DATABASE_URL"],auth_token=os.environ["TURSO_AUTH_TOKEN"],)
+        connection = libsql.connect(LOCAL_DB_PATH, sync_url=os.environ["TURSO_DATABASE_URL"],auth_token=os.environ["TURSO_AUTH_TOKEN"],)
         cursor = connection.cursor()
         
         # 2. 获取今天的日期
@@ -376,8 +382,14 @@ def get_date_info():
     connection = None
     try:
         import libsql
+        import os
+
+        LOCAL_DB_PATH = "stock.db"  # 例如 "app.db"
+
+        if os.path.exists(LOCAL_DB_PATH):
+            os.remove(LOCAL_DB_PATH)
         # connection = sqlite3.connect(db_path)
-        connection = libsql.connect("stock.db", sync_url=os.environ["TURSO_DATABASE_URL"],auth_token=os.environ["TURSO_AUTH_TOKEN"],)
+        connection = libsql.connect(LOCAL_DB_PATH, sync_url=os.environ["TURSO_DATABASE_URL"],auth_token=os.environ["TURSO_AUTH_TOKEN"],)
         cursor = connection.cursor()
         
         # 获取今天的日期
