@@ -375,6 +375,7 @@ def get_date_info():
     cursor = None
     connection = None
     try:
+        import libsql
         # connection = sqlite3.connect(db_path)
         connection = libsql.connect(database=db_path, sync_url=os.environ["TURSO_DATABASE_URL"],auth_token=os.environ["TURSO_AUTH_TOKEN"],)
         cursor = connection.cursor()
