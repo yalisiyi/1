@@ -370,6 +370,8 @@ def query_last_10_day_is_zhangting(zhangting_code, the_day):
 
 def get_date_info():
     """从SQLite数据库获取日期信息"""
+    cursor = None
+    connection = None
     try:
         connection = sqlite3.connect(db_path)
         cursor = connection.cursor()
