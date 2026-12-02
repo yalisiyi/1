@@ -383,6 +383,10 @@ def get_date_info():
     try:
         import libsql
         import os
+        print("当前连接的 Turso URL:", os.environ.get("TURSO_DATABASE_URL", "未设置")[:30] + "...")
+# 尝试列出所有表（不同驱动写法略有差异，可尝试）
+
+        
 
         LOCAL_DB_PATH = "stock.db"  # 例如 "app.db"
 
@@ -390,7 +394,9 @@ def get_date_info():
             os.remove(LOCAL_DB_PATH)
         # connection = sqlite3.connect(db_path)
         connection = libsql.connect(LOCAL_DB_PATH, sync_url=os.environ["TURSO_DATABASE_URL"],auth_token=os.environ["TURSO_AUTH_TOKEN"],)
-        cursor = connection.cursor()
+        cursor = connection
+        tables = cursor.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+        print("程序看到的表:", tables)
         
         # 获取今天的日期
         today = date.today().strftime('%Y-%m-%d')
