@@ -337,6 +337,7 @@ def query_last_10_day_is_zhangting(zhangting_code, the_day):
             os.remove(LOCAL_DB_PATH)
         # connection = sqlite3.connect(db_path)
         connection = libsql.connect(LOCAL_DB_PATH, sync_url=os.environ["TURSO_DATABASE_URL"],auth_token=os.environ["TURSO_AUTH_TOKEN"],)
+        connection.sync()
         cursor = connection.cursor()
         
         # 2. 获取今天的日期
@@ -394,6 +395,8 @@ def get_date_info():
             os.remove(LOCAL_DB_PATH)
         # connection = sqlite3.connect(db_path)
         connection = libsql.connect(LOCAL_DB_PATH, sync_url=os.environ["TURSO_DATABASE_URL"],auth_token=os.environ["TURSO_AUTH_TOKEN"],)
+        connection.sync()
+        
         cursor = connection
         tables = cursor.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
         print("程序看到的表:", tables)
