@@ -1,1 +1,4 @@
 staypresent[prod]
+requests
+pandas
+schedule
