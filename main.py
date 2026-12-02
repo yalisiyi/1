@@ -393,7 +393,7 @@ def get_date_info():
         connection = libsql.connect(LOCAL_DB_PATH, sync_url=os.environ["TURSO_DATABASE_URL"],auth_token=os.environ["TURSO_AUTH_TOKEN"],)
         connection.sync()
         
-        cursor = connection
+        cursor = connection.cursor()
         tables = cursor.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
         print("程序看到的表:", tables)
         
