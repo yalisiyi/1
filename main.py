@@ -129,9 +129,9 @@ def call_add_stock(code):
     
     ths_api.add_stock(code, marketid)
 
-COOKIE_PATH = '/Users/mazhenzhong/Documents/stock/local/wencai_cookie.txt'
+COOKIE_PATH = '/etc/secrets/wencai_cookie.txt'
 if not os.path.exists(COOKIE_PATH):
-    COOKIE_PATH = '/data/stock/wencai_cookie.txt'
+    COOKIE_PATH = '/etc/secrets/wencai_cookie.txt'
 
 # Cookie 缓存：基于文件修改时间动态加载，无需重启程序
 _cookie_cache = {'value': None, 'mtime': 0}
