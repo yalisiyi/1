@@ -330,7 +330,7 @@ def query_last_10_day_is_zhangting(zhangting_code, the_day):
     try:
         import libsql
         # connection = sqlite3.connect(db_path)
-        connection = libsql.connect(database=db_path, sync_url=os.environ["TURSO_DATABASE_URL"],auth_token=os.environ["TURSO_AUTH_TOKEN"],)
+        connection = libsql.connect("stock.db", sync_url=os.environ["TURSO_DATABASE_URL"],auth_token=os.environ["TURSO_AUTH_TOKEN"],)
         cursor = connection.cursor()
         
         # 2. 获取今天的日期
@@ -377,7 +377,7 @@ def get_date_info():
     try:
         import libsql
         # connection = sqlite3.connect(db_path)
-        connection = libsql.connect(database=db_path, sync_url=os.environ["TURSO_DATABASE_URL"],auth_token=os.environ["TURSO_AUTH_TOKEN"],)
+        connection = libsql.connect("stock.db", sync_url=os.environ["TURSO_DATABASE_URL"],auth_token=os.environ["TURSO_AUTH_TOKEN"],)
         cursor = connection.cursor()
         
         # 获取今天的日期
