@@ -443,10 +443,10 @@ def is_trading_time():
     current_time = now.time()
     
     # Define trading hours
-    morning_start = datetime.strptime("00:00", "%H:%M").time()
-    morning_end = datetime.strptime("11:30", "%H:%M").time()
-    afternoon_start = datetime.strptime("13:00", "%H:%M").time()
-    afternoon_end = datetime.strptime("15:00", "%H:%M").time()
+    morning_start = datetime.strptime("01:26", "%H:%M").time()
+    morning_end = datetime.strptime("03:31", "%H:%M").time()
+    afternoon_start = datetime.strptime("05:00", "%H:%M").time()
+    afternoon_end = datetime.strptime("07:01", "%H:%M").time()
     
     # Check if current time is within trading hours
     if (morning_start <= current_time <= morning_end) or (afternoon_start <= current_time <= afternoon_end):
