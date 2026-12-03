@@ -475,7 +475,7 @@ def monitor_stocks():
         
         print('日期范围：' + begin_date + ',' + search_date)
         print("当前时间：" + str(datetime.now()))
-        query = "{begin_date}至{search_date}区间涨幅排名前35名 {next_date_new}涨幅".format(
+        query = "{begin_date}至{search_date}区间涨幅排名前45名 {next_date_new}涨幅".format(
         # query = "非主板 20个交易日有过涨停个股 最高涨幅大于4个点 {next_date_new}涨幅".format(
             search_date=search_date, 
             begin_date=begin_date, 
