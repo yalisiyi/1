@@ -824,12 +824,13 @@ def import_zhangting_csv():
 
 def main():
     """主函数，设置定时任务"""
-    schedule.every().day.at("23:00").do(import_zhangting_csv)
+    # schedule.every().day.at("23:00").do(import_zhangting_csv)
+    import_zhangting_csv()
 
     # 每45秒执行一次监控
     schedule.every(30).seconds.do(monitor_stocks)
     
-    print("股票监控程序已启动，每60秒检查一次...")
+    print("股票监控程序已启动，每30秒检查一次...")
     
     # 立即执行一次
     monitor_stocks()
