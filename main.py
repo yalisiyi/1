@@ -688,8 +688,144 @@ def monitor_stocks():
         error_message = f"❌ 日期股票监控程序出现错误: {str(e)}"
         send_dingding(DINGTALK_URL, error_message)
 
+
+
+import csv
+
+CSV_PATH = os.getenv("CSV_PATH", "./zhangting.csv")
+
+def import_zhangting_csv():
+    """每日导入 zhangting.csv 到 Turso 的 zhangting 表（UPSERT）"""
+    connection = None
+    cursor = None
+    try:
+        if not os.path.exists(CSV_PATH):
+            msg = f"❌ 找不到 CSV 文件: {CSV_PATH}"
+            print(msg)
+            send_dingding(DINGTALK_URL, msg)
+            return
+
+        import libsql
+        LOCAL_DB_PATH = "stock.db"
+        connection = libsql.connect(
+            LOCAL_DB_PATH,
+            sync_url=os.environ["TURSO_DATABASE_URL"],
+            auth_token=os.environ["TURSO_AUTH_TOKEN"],
+        )
+        connection.sync()
+        cursor = connection.cursor()
+
+        # 建表（幂等）。Turso 不支持 MySQL 的 COMMENT 语法
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS zhangting (
+                the_day    TEXT NOT NULL,
+                code       TEXT NOT NULL,
+                name       TEXT,
+                price      REAL,
+                increase   REAL,
+                content    TEXT,
+                ban        INTEGER,
+                type       TEXT,
+                summary    TEXT,
+                first_time TEXT,
+                end_time   TEXT,
+                PRIMARY KEY (the_day, code)
+            )
+        """)
+
+        # 兼容已存在但没有主键的旧表：补唯一索引，让 ON CONFLICT 可用
+        try:
+            cursor.execute("""
+                CREATE UNIQUE INDEX IF NOT EXISTS idx_zhangting_the_day_code
+                ON zhangting(the_day, code)
+            """)
+        except Exception as e:
+            print(f"⚠️ 创建唯一索引失败（表里可能有重复的 the_day+code）: {e}")
+
+        # 读 CSV
+        with open(CSV_PATH, "r", encoding="utf-8-sig") as f:
+            reader = csv.DictReader(f)
+            rows = list(reader)
+
+        def pick(row, key):
+            v = row.get(key)
+            if v is None:
+                return None
+            s = str(v).strip()
+            return s if s else None
+
+        def to_number(v):
+            if v is None or v == "":
+                return None
+            try:
+                return float(v)
+            except (ValueError, TypeError):
+                return None
+
+        upsert_sql = """
+            INSERT INTO zhangting (
+                the_day, code, name, price, increase,
+                content, ban, type, summary, first_time, end_time
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(the_day, code) DO UPDATE SET
+                name       = excluded.name,
+                price      = excluded.price,
+                increase   = excluded.increase,
+                content    = excluded.content,
+                ban        = excluded.ban,
+                type       = excluded.type,
+                summary    = excluded.summary,
+                first_time = excluded.first_time,
+                end_time   = excluded.end_time
+        """
+
+        upserted = 0
+        skipped = 0
+        for row in rows:
+            the_day = pick(row, "the_day")
+            code = pick(row, "code")
+            if not the_day or not code:
+                skipped += 1
+                continue
+
+            cursor.execute(upsert_sql, (
+                the_day,
+                code,
+                pick(row, "name"),
+                to_number(pick(row, "price")),
+                to_number(pick(row, "increase")),
+                pick(row, "content"),
+                to_number(pick(row, "ban")),
+                pick(row, "type"),
+                pick(row, "summary"),
+                pick(row, "first_time"),
+                pick(row, "end_time"),
+            ))
+            upserted += 1
+
+        connection.commit()
+
+        msg = f"✅ zhangting 导入完成: total={len(rows)}, upserted={upserted}, skipped={skipped}"
+        print(msg)
+        send_dingding(DINGTALK_URL, msg)
+
+    except Exception as e:
+        import traceback
+        msg = f"❌ zhangting 导入失败: {e}"
+        print(msg)
+        traceback.print_exc()
+        send_dingding(DINGTALK_URL, msg)
+    finally:
+        if cursor:
+            cursor.close()
+        if connection:
+            connection.close()
+
+
 def main():
     """主函数，设置定时任务"""
+    schedule.every().day.at("23:00").do(import_zhangting_csv)
+
     # 每45秒执行一次监控
     schedule.every(30).seconds.do(monitor_stocks)
     
