@@ -693,9 +693,14 @@ def monitor_stocks():
 import csv
 
 CSV_PATH = os.getenv("CSV_PATH", "./zhangting.csv")
-
 def import_zhangting_csv():
-    """每日导入 zhangting.csv 到 Turso 的 zhangting 表（UPSERT）"""
+    """每日导入 zhangting.csv 到 Turso 的 zhangting 表（UPSERT）
+
+    CSV 无表头，按列位置映射：
+    0: the_day    1: code      2: name       3: price
+    4: increase   5: content   6: ban        7: type
+    8: summary    9: first_time 10: end_time
+    """
     connection = None
     cursor = None
     try:
@@ -742,10 +747,31 @@ def import_zhangting_csv():
         except Exception as e:
             print(f"⚠️ 创建唯一索引失败（表里可能有重复的 the_day+code）: {e}")
 
-        # 读 CSV
+        FIELD_ORDER = [
+            "the_day", "code", "name", "price", "increase",
+            "content", "ban", "type", "summary", "first_time", "end_time",
+        ]
+
+        # 读 CSV：无表头，按位置映射
+        rows = []
         with open(CSV_PATH, "r", encoding="utf-8-sig") as f:
-            reader = csv.DictReader(f)
-            rows = list(reader)
+            reader = csv.reader(f)
+            for cells in reader:
+                if not cells or all(c.strip() == "" for c in cells):
+                    continue
+                row = {
+                    field: (cells[i].strip() if i < len(cells) else None)
+                    for i, field in enumerate(FIELD_ORDER)
+                }
+                # code 补前导零（防止 Excel 编辑后变成 34）
+                code = row.get("code")
+                if code and code.isdigit():
+                    row["code"] = code.zfill(6)
+                rows.append(row)
+
+        if rows:
+            print("第一行样例:", rows[0])
+        print(f"📄 读取到 {len(rows)} 行 CSV 数据")
 
         def pick(row, key):
             v = row.get(key)
@@ -820,7 +846,6 @@ def import_zhangting_csv():
             cursor.close()
         if connection:
             connection.close()
-
 
 def main():
     """主函数，设置定时任务"""
